@@ -1,0 +1,9 @@
+# Wokwi VS Code extension: open THIS folder (JUMPER) and press F1 -> "Wokwi: Start Simulator".
+[wokwi]
+version = 1
+firmware = 'firmware/Main.hex'
+elf = 'firmware/Main.elf'
+# The simulated serial port becomes a TCP server that the station reaches as
+# rfc2217://localhost:4000 (python station/station.py).
+rfc2217ServerPort = 4000
+gdbServerPort = 3333
