@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "JUMPER: Build firmware",
+      "type": "shell",
+      "windows": { "command": "firmware\\build.bat" },
+      "linux":   { "command": "bash firmware/build.sh" },
+      "osx":     { "command": "bash firmware/build.sh" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "JUMPER: Host test (game on the PC)",
+      "type": "shell",
+      "windows": { "command": "firmware\\host\\run.bat" },
+      "linux":   { "command": "bash firmware/host/run.sh" },
+      "osx":     { "command": "bash firmware/host/run.sh" },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "JUMPER: Station",
+      "type": "shell",
+      "command": "python station/station.py",
+      "problemMatcher": []
+    }
+  ]
+}
