@@ -23,7 +23,7 @@ JUMPER/
 │  ├─ startup/                startup code and linker script for the STM32C031
 │  ├─ cmsis/                  the CMSIS core and STM32C031 headers needed
 │  ├─ build.bat / build.sh    build -> Main.elf / Main.hex
-│  └─ host/                   the game played on the PC by an autopilot: 31 checks
+│  └─ host/                   the game played on the PC by an autopilot: 35 checks
 ├─ station/
 │  ├─ station.py              the Station window
 │  └─ views/l20_jumper.py     JUMPER's dashboard and the saved wallet
@@ -50,7 +50,7 @@ bash firmware/build.sh      (Linux / macOS)
 ```
 
 The build should end with `Build OK` and use about 23 KB of 32 KB flash and
-6 KB of 12 KB RAM, with zero warnings.
+7 KB of 12 KB RAM, with zero warnings.
 
 ## 3. Simulate in Wokwi
 
@@ -134,7 +134,7 @@ Lesson-08 style frames `$BODY*CS` (CS = XOR of the body, in hex), **921600** 8N1
 | board → PC | `$JMP,<state>,<score>,<alt>,<vy>,<coins>,<bank>,<revives>,<cost>` | 5 per s |
 | board → PC | `$COIN,<run coins>,<bank>` · `$REVIVE,<cost>,<bank>,<n>` · `$RUN,<score>,<coins>,<revives>,<best 0/1>` · `$WALLET,<bank>,<best>` | events |
 | PC → board | `$BANK,<coins>` (refused during a run) · `$HELLO` | Station |
-| both | `$KEY` (keys up/down), `$MIRROR` / `$FB` / `$FBEND` (the OLED copy, whole frames) | Station |
+| both | `$KEY` (keys up/down), `$MIRROR` / `$FB` / `$FBSHIFT` / `$FBEND` (the OLED copy: whole frames, scrolls sent as shifts) | Station |
 
 ## 7. Smoothness: how the frame rate is reached
 
@@ -167,6 +167,18 @@ same small step.
   half-drawn platforms. The host test checks that every picture equals a frame
   the game drew: about 86 pictures/s at 921600 baud, and 26 at 115200.
   The Station's status line shows the rate as "OLED pictures/s".
+- **Bouncing to a new platform doesn't freeze.** Two causes, both fixed:
+  - **The camera glides.** It used to be locked to the climber, so the
+    climber froze on screen while rising and the scroll stopped dead at the
+    top of every jump. Now the camera covers 1/8 of the distance to its target
+    each tick, with sub-pixel precision. The climber rises a little on screen
+    and the scroll eases out. It never moves more than 2 rows a frame, and the
+    climber never leaves the screen (both checked by the host test).
+  - **Scrolling costs one line on the Station.** When the camera rises, the
+    board sends `$FBSHIFT,<rows>,0,99` and the Station moves its own copy of
+    the field down. Then only what's really new is sent: 281 bytes a picture
+    while scrolling instead of ~845, which used to stall the Station's copy on
+    every jump.
 - If Wokwi's simulation can't keep real time on your PC, its speed meter
   shows below 100 %. The game then slows down evenly instead of stuttering.
   `-` / `+` still change the pace.
@@ -178,13 +190,13 @@ firmware\host\run.bat       (or bash firmware/host/run.sh)
 ```
 
 This compiles the real game code with plain gcc and plays it with an
-autopilot, then runs 31 checks: climbing, coins, the bank, revive yes / no /
+autopilot, then runs 35 checks: climbing, coins, the bank, revive yes / no /
 timeout, the doubling price, an empty bank, `$BANK` rules, checksums and
 determinism. It writes ASCII screenshots to `firmware/host/out/`.
 
 ## Status
 
-- Builds with zero warnings (arm-none-eabi-gcc 13.2), FLASH 23 KB / 32 KB, RAM 6 KB / 12 KB. The host test passes (31 checks).
+- Builds with zero warnings (arm-none-eabi-gcc 13.2), FLASH 23 KB / 32 KB, RAM 7 KB / 12 KB. The host test passes (35 checks).
 - The Station has been run against a simulated board: screen mirror, frames,
   dashboard and the bank restore all worked.
 - **Not yet run inside Wokwi itself.** If something behaves differently
