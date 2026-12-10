@@ -1,0 +1,6 @@
+firmware/Main.elf
+firmware/Main.hex
+firmware/Main.bin
+firmware/Main.map
+firmware/host/out/
+__pycache__/
